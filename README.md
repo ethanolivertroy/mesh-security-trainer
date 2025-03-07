@@ -314,4 +314,4 @@ These practices have evolved from real-world experiences operating service meshe
 
 ## License
 
-MIT
+[MIT](LICENSE) © Ethan Troy
