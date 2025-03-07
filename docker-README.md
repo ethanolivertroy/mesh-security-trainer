@@ -1,6 +1,6 @@
-# Deploying the Istio MeshConfig Security Analyzer with Docker
+# Deploying the Service Mesh Configuration Security Analyzer with Docker
 
-This guide explains how to deploy the Istio MeshConfig Security Analyzer tool using Docker, which eliminates the need to install Node.js or any other dependencies on your local machine.
+This guide explains how to deploy the Service Mesh Configuration Security Analyzer tool using Docker, which eliminates the need to install Node.js or any other dependencies on your local machine. The analyzer supports Istio, Consul, and Linkerd service mesh configurations.
 
 ## Prerequisites
 
@@ -77,7 +77,9 @@ For running the analyzer as a long-lived service, consider using Docker Compose:
 ## Using the Analyzer
 
 1. Once the application is running, open your web browser and go to http://localhost:3000
-2. Upload your Istio MeshConfig YAML file using the web interface
-3. Review the security findings categorized by severity (Critical, High, Medium, Low)
-4. Use the filter options to focus on specific severity levels
-5. Follow the detailed recommendations to improve your MeshConfig security posture
+2. Upload your service mesh configuration file (YAML or JSON) using the web interface
+3. The analyzer will automatically detect whether it's an Istio, Consul, or Linkerd configuration
+4. Review the security findings categorized by severity (Critical, High, Medium, Low)
+5. Use the filter options to focus on specific severity levels
+6. Follow the detailed recommendations to improve your mesh security posture
+7. Use the theme switcher in the header to select your preferred UI theme

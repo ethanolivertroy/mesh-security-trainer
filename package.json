@@ -1,7 +1,7 @@
 {
-  "name": "istio-meshconfig-security-analyzer",
-  "version": "1.0.0",
-  "description": "Web application to analyze Istio MeshConfig for security best practices",
+  "name": "mesh-config-analyzer",
+  "version": "1.1.0",
+  "description": "Web application to analyze service mesh configurations (Istio, Consul, Linkerd) for security best practices",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
@@ -10,6 +10,9 @@
   },
   "keywords": [
     "istio",
+    "consul",
+    "linkerd",
+    "service-mesh",
     "meshconfig",
     "security",
     "analyzer",
