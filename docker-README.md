@@ -12,7 +12,7 @@ This guide explains how to deploy the Service Mesh Configuration Security Analyz
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/yourusername/mesh-config-analyzer.git
+   git clone https://gitlab.com/yourusername/mesh-config-analyzer.git
    cd mesh-config-analyzer
    ```
 
@@ -36,11 +36,11 @@ This guide explains how to deploy the Service Mesh Configuration Security Analyz
 If a pre-built image is available in your organization's container registry:
 
 ```bash
-# Pull the image
-docker pull your-registry.com/mesh-config-analyzer:latest
+# Pull the image from GitLab registry
+docker pull registry.gitlab.com/yourusername/mesh-config-analyzer:latest
 
 # Run the container
-docker run -p 3000:3000 your-registry.com/mesh-config-analyzer:latest
+docker run -p 3000:3000 registry.gitlab.com/yourusername/mesh-config-analyzer:latest
 ```
 
 ## Running as a Service
@@ -52,10 +52,12 @@ For running the analyzer as a long-lived service, consider using Docker Compose:
    version: '3'
    services:
      analyzer:
-       image: mesh-config-analyzer:latest
+       image: registry.gitlab.com/yourusername/mesh-config-analyzer:latest
        ports:
          - "3000:3000"
        restart: unless-stopped
+       volumes:
+         - ./data:/usr/src/app/uploads
    ```
 
 2. Start the service:
