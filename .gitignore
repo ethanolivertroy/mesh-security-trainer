@@ -3,7 +3,6 @@ node_modules/
 npm-debug.log
 yarn-debug.log
 yarn-error.log
-package-lock.json
 
 # Temporary upload directory contents
 uploads/*
@@ -44,3 +43,14 @@ coverage/
 # Build files
 dist/
 build/
+
+# Local agent / tooling config
+.claude/
+
+# Proprietary methodology material — not for the public repo
+docs/
+scripts/
+*.pdf
+
+# Leftover dev/test pages
+public/test-*.html

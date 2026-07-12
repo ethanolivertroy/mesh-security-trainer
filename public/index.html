@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Service Mesh Configuration Security Analyzer</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs/loader.js"></script>
     <style>
     /* Catppuccin Palettes */
     :root {
@@ -297,18 +298,217 @@
     .header-text {
         color: var(--ctp-mauve);
     }
+    
+    /* Monaco Editor Styles */
+    * {
+        box-sizing: border-box;
+    }
+    
+    #monaco-container {
+        width: 100%;
+        height: calc(100% - 60px);
+        border: 1px solid var(--ctp-overlay0);
+        border-radius: 8px;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    #editor-section {
+        height: calc(100vh - 200px);
+        max-width: 100%;
+        padding: 0 1rem;
+    }
+    
+    .split-view {
+        display: grid;
+        grid-template-columns: 60% 40%;
+        gap: 1rem;
+        height: 100%;
+        width: 100%;
+        max-width: 100%;
+        overflow: hidden;
+    }
+    
+    .editor-panel {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+        min-width: 0;
+    }
+    
+    .editor-panel .bg-card {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    
+    .results-panel {
+        height: 100%;
+        overflow: hidden;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    /* Squiggly underlines for issues */
+    .squiggly-critical {
+        text-decoration: underline wavy var(--ctp-red);
+        background-color: rgba(243, 139, 168, 0.1);
+    }
+    
+    .squiggly-high {
+        text-decoration: underline wavy var(--ctp-peach);
+        background-color: rgba(250, 179, 135, 0.1);
+    }
+    
+    .squiggly-medium {
+        text-decoration: underline wavy var(--ctp-yellow);
+        background-color: rgba(249, 226, 175, 0.1);
+    }
+    
+    .squiggly-low {
+        text-decoration: underline wavy var(--ctp-green);
+        background-color: rgba(166, 227, 161, 0.1);
+    }
+    
+    /* Glyph margin icons */
+    .glyph-critical::before {
+        content: "⚠";
+        color: var(--ctp-red);
+        font-weight: bold;
+    }
+    
+    .glyph-high::before {
+        content: "⚠";
+        color: var(--ctp-peach);
+        font-weight: bold;
+    }
+    
+    .glyph-medium::before {
+        content: "ⓘ";
+        color: var(--ctp-yellow);
+        font-weight: bold;
+    }
+    
+    .glyph-low::before {
+        content: "ⓘ";
+        color: var(--ctp-green);
+        font-weight: bold;
+    }
+    
+    .editor-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem;
+        background-color: var(--ctp-surface1);
+        border-radius: 4px;
+        margin-bottom: 0.5rem;
+    }
+    
+    .toolbar-button {
+        padding: 0.25rem 0.5rem;
+        background-color: var(--ctp-surface0);
+        border: 1px solid var(--ctp-overlay0);
+        border-radius: 4px;
+        color: var(--ctp-text);
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }
+    
+    .toolbar-button:hover {
+        background-color: var(--ctp-surface2);
+        border-color: var(--ctp-mauve);
+    }
+    
+    .toolbar-button svg {
+        vertical-align: middle;
+    }
+    
+    .clickable-location {
+        cursor: pointer;
+        text-decoration: underline;
+        color: var(--ctp-blue);
+    }
+    
+    .clickable-location:hover {
+        color: var(--ctp-sky);
+    }
+    
+    /* Fix main container */
+    main {
+        height: calc(100vh - 150px);
+        max-width: 100vw;
+        overflow: hidden;
+    }
+    
+    /* Ensure header doesn't cause overflow */
+    header {
+        flex-shrink: 0;
+    }
+    
+    /* Results panel styling - updated for better scrolling */
+    #editor-results-container {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    
+    .findings-list {
+        flex: 1;
+        overflow-y: auto;
+        min-height: 0;
+        padding: 0 1rem 1rem 1rem;
+    }
+    
+    /* Custom scrollbar styling */
+    .findings-list::-webkit-scrollbar {
+        width: 8px;
+    }
+    
+    .findings-list::-webkit-scrollbar-track {
+        background: var(--ctp-surface0);
+        border-radius: 4px;
+    }
+    
+    .findings-list::-webkit-scrollbar-thumb {
+        background: var(--ctp-overlay0);
+        border-radius: 4px;
+    }
+    
+    .findings-list::-webkit-scrollbar-thumb:hover {
+        background: var(--ctp-overlay1);
+    }
+    
+    .finding-item {
+        margin-bottom: 0.5rem;
+        padding: 0.75rem;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    
+    .finding-item:hover {
+        transform: translateX(5px);
+    }
     </style>
 </head>
 <body class="min-h-screen" data-theme="mocha">
     <header class="p-6 shadow-lg header-gradient">
         <div class="container mx-auto flex justify-between items-center">
             <div>
-                <h1 class="text-3xl font-bold header-text">Service Mesh Configuration Security Analyzer</h1>
-                <p class="mt-2 text-muted">Analyze your service mesh configuration for security best practices and NIST 800-53 compliance</p>
+                <h1 class="text-3xl font-bold header-text">Service Mesh Security Analyzer</h1>
+                <p class="mt-2 text-muted">Analyze your service mesh configuration against NIST 800-53 and mesh hardening best practices</p>
             </div>
-            
-            <!-- Theme Switcher (embedded in header) -->
+
+            <!-- Theme Switcher + mode nav (embedded in header) -->
             <div class="flex space-x-2 items-center">
+                <a href="/practice.html" class="text-sm font-medium py-2 px-4 rounded-md mr-3" style="background-color: var(--ctp-mauve); color: var(--ctp-crust);" title="Practice spotting misconfigurations">🎯 Practice mode</a>
                 <span class="text-sm text-muted mr-2">Theme:</span>
                 <div class="theme-option latte-option" data-theme="latte" title="Latte - Light theme"></div>
                 <div class="theme-option frappe-option" data-theme="frappe" title="Frappé - Low contrast dark theme"></div>
@@ -318,8 +518,9 @@
         </div>
     </header>
 
-    <main class="container mx-auto py-8 px-4">
-        <div class="rounded-lg shadow-md p-6 mb-8 bg-card">
+    <main class="container mx-auto py-4 px-4">
+        <!-- Hidden Upload Section for File Loading -->
+        <div id="upload-section" class="hidden">
             <h2 class="text-xl font-semibold mb-4">Upload Configuration File</h2>
             <form id="upload-form" class="space-y-4">
                 <div class="border-2 border-dashed rounded-lg p-8 text-center" style="border-color: var(--ctp-overlay0);" id="drop-area">
@@ -419,6 +620,81 @@
             </form>
         </div>
 
+        <!-- Main Editor Section -->
+        <div id="editor-section">
+            <div class="split-view">
+                <!-- Left Panel: Monaco Editor -->
+                <div class="editor-panel">
+                    <div class="rounded-lg shadow-md p-4 bg-card">
+                        <h2 class="text-lg font-semibold mb-2">Configuration Editor</h2>
+                        <div class="editor-toolbar">
+                            <div class="flex gap-2">
+                                <button class="toolbar-button" onclick="loadFile()">
+                                    <svg class="inline w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                                    </svg>
+                                    Load File
+                                </button>
+                                <div class="relative inline-block">
+                                    <button class="toolbar-button" onclick="toggleSampleMenu(event)">
+                                        <svg class="inline w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                        </svg>
+                                        Load Sample ▼
+                                    </button>
+                                    <div id="sample-menu" class="absolute hidden z-10 mt-1 w-48 rounded-md shadow-lg" style="background-color: var(--ctp-surface0); border: 1px solid var(--ctp-overlay0);">
+                                        <div class="py-1">
+                                            <a href="#" onclick="loadSample('istio-basic'); return false;" class="block px-4 py-2 text-sm hover:bg-surface1">Istio Basic</a>
+                                            <a href="#" onclick="loadSample('istio-vulnerable'); return false;" class="block px-4 py-2 text-sm hover:bg-surface1">Istio (Vulnerable)</a>
+                                            <a href="#" onclick="loadSample('consul-vulnerable'); return false;" class="block px-4 py-2 text-sm hover:bg-surface1">Consul (Vulnerable)</a>
+                                            <a href="#" onclick="loadSample('linkerd-vulnerable'); return false;" class="block px-4 py-2 text-sm hover:bg-surface1">Linkerd (Vulnerable)</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button class="toolbar-button" onclick="formatDocument()">
+                                    <svg class="inline w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                                    </svg>
+                                    Format
+                                </button>
+                                <button class="toolbar-button" onclick="analyzeContent()">
+                                    <svg class="inline w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    Analyze
+                                </button>
+                            </div>
+                            <div class="flex gap-2">
+                                <button class="toolbar-button" onclick="downloadConfig()">
+                                    <svg class="inline w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                    </svg>
+                                    Download
+                                </button>
+                                <button class="toolbar-button" onclick="exportAnnotated()">
+                                    <svg class="inline w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                                    </svg>
+                                    Export Annotated
+                                </button>
+                            </div>
+                        </div>
+                        <div id="monaco-container"></div>
+                    </div>
+                </div>
+                
+                <!-- Right Panel: Analysis Results -->
+                <div class="results-panel">
+                    <div id="editor-results-container" class="rounded-lg shadow-md bg-card p-4">
+                        <h2 class="text-lg font-semibold mb-2">Analysis Results</h2>
+                        <div class="findings-list" id="findings-list">
+                            <p class="text-center text-muted">Load or edit a configuration to see analysis results</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div id="loading" class="hidden text-center py-12">
             <div class="animate-spin rounded-full h-16 w-16 border-b-2 mx-auto" style="border-color: var(--ctp-mauve);"></div>
             <p class="mt-4 text-muted">Analyzing configuration...</p>
@@ -480,8 +756,13 @@
     </div>
 </footer>
 
+    <script src="monaco-init.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            // Auto-load sample on startup
+            setTimeout(() => {
+                loadSample('istio-basic');
+            }, 1500);
             // Theme switcher functionality
             const themeSwitcher = document.querySelectorAll('.theme-option');
             const body = document.body;
@@ -498,6 +779,8 @@
                     body.setAttribute('data-theme', theme);
                     localStorage.setItem('selectedTheme', theme);
                     updateActiveTheme(theme);
+                    // Dispatch custom event for Monaco theme update
+                    document.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme } }));
                 });
             });
             
@@ -598,6 +881,9 @@
                         // Display results
                         displayResults(data);
                         resultsContainer.classList.remove('hidden');
+                        // Store for editor mode
+                        window.uploadedContent = fileInput.files[0];
+                        window.analysisResults = data;
                     } else {
                         alert('Error: ' + data.message);
                         form.classList.remove('hidden');
@@ -722,20 +1008,30 @@
                             </div>
                             <div class="ml-3 flex-1">
                                 <div class="flex items-center justify-between">
-                                    <h3 class="text-lg font-medium">${finding.category}</h3>
+                                    <h3 class="text-lg font-medium">${esc(finding.category)}</h3>
                                     <span class="px-2 py-1 text-xs rounded-full" style="background-color: rgba(${finding.severity === 'Critical' ? '243, 139, 168' : finding.severity === 'High' ? '250, 179, 135' : finding.severity === 'Medium' ? '249, 226, 175' : '166, 227, 161'}, 0.3); color: var(--ctp-${finding.severity === 'Critical' ? 'red' : finding.severity === 'High' ? 'peach' : finding.severity === 'Medium' ? 'yellow' : 'green'});">
-                                        ${finding.severity}
+                                        ${esc(finding.severity)}
                                     </span>
                                 </div>
-                                <p class="mt-1">${finding.message}</p>
+                                <p class="mt-1">${esc(finding.issue)}</p>
+                                ${finding.impact ? `
                                 <div class="mt-2">
-                                    <p class="text-sm font-medium text-muted">Recommendation:</p>
-                                    <p class="text-sm">${finding.recommendation}</p>
+                                    <p class="text-sm font-medium text-muted">Impact:</p>
+                                    <p class="text-sm">${esc(finding.impact)}</p>
+                                </div>` : ''}
+                                ${finding.requirement ? `
+                                <div class="mt-2">
+                                    <p class="text-sm font-medium text-muted">Requirement${finding.nistDocument ? ` &mdash; ${esc(finding.nistDocument)}${finding.section ? `, ${esc(finding.section)}` : ''}` : ''}:</p>
+                                    <p class="text-sm">${esc(finding.requirement)}</p>
+                                </div>` : ''}
+                                <div class="mt-2">
+                                    <p class="text-sm font-medium text-muted">Remediation:</p>
+                                    <p class="text-sm">${esc(finding.remediation)}</p>
                                 </div>
                                 ${finding.location ? `
                                 <div class="mt-2">
                                     <p class="text-sm font-medium text-muted">Location:</p>
-                                    <code class="text-sm px-2 py-1 rounded" style="background-color: var(--ctp-surface0);">${finding.location}</code>
+                                    <code class="text-sm px-2 py-1 rounded" style="background-color: var(--ctp-surface0);">${esc(finding.location)}</code>
                                 </div>` : ''}
                                 ${nistControlsHTML}
                                 ${nistGuidanceHTML}
@@ -747,6 +1043,20 @@
                 });
             }
             
+            // Findings are built into innerHTML. Their text is authored in the
+            // analyzers, but `location` is derived from the config the user
+            // supplied, so escape everything rather than reason about which
+            // fields are safe.
+            function esc(value) {
+                if (value === null || value === undefined) return '';
+                return String(value)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
             function getSeverityIcon(severity) {
                 const colors = {
                     'Critical': 'var(--ctp-red)',
@@ -775,6 +1085,245 @@
                 };
                 return classes[severity] || classes['Medium'];
             }
+            
+            function getSeverityColor(severity) {
+                const colors = {
+                    'Critical': 'var(--ctp-red)',
+                    'High': 'var(--ctp-peach)',
+                    'Medium': 'var(--ctp-yellow)',
+                    'Low': 'var(--ctp-green)'
+                };
+                return colors[severity] || 'var(--ctp-yellow)';
+            }
+            
+            // Editor mode functions
+            window.loadFile = function() {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.yaml,.yml,.json';
+                input.onchange = function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(event) {
+                            const content = event.target.result;
+                            const language = file.name.endsWith('.json') ? 'json' : 'yaml';
+                            loadContent(content, language);
+                            // Trigger analysis after loading
+                            setTimeout(() => analyzeContent(), 500);
+                        };
+                        reader.readAsText(file);
+                    }
+                };
+                input.click();
+            };
+            
+            window.toggleSampleMenu = function(event) {
+                event.stopPropagation();
+                const menu = document.getElementById('sample-menu');
+                menu.classList.toggle('hidden');
+                
+                // Close menu when clicking outside
+                document.addEventListener('click', function closeMenu(e) {
+                    if (!menu.contains(e.target)) {
+                        menu.classList.add('hidden');
+                        document.removeEventListener('click', closeMenu);
+                    }
+                });
+            };
+            
+            window.loadSample = function(sampleType = 'istio-basic') {
+                console.log('Loading sample configuration:', sampleType);
+                
+                // Hide the dropdown menu
+                document.getElementById('sample-menu').classList.add('hidden');
+                
+                // Determine the file path and type
+                let filePath;
+                let fileType = 'yaml';
+                
+                switch(sampleType) {
+                    case 'istio-basic':
+                        filePath = '/samples/sample-meshconfig.yaml';
+                        break;
+                    case 'istio-vulnerable':
+                        filePath = '/samples/istio-vulnerable.yaml';
+                        break;
+                    case 'consul-vulnerable':
+                        filePath = '/samples/consul-vulnerable.json';
+                        fileType = 'json';
+                        break;
+                    case 'linkerd-vulnerable':
+                        filePath = '/samples/linkerd-vulnerable.yaml';
+                        break;
+                    default:
+                        filePath = '/samples/sample-meshconfig.yaml';
+                }
+                
+                // Load the sample mesh config
+                fetch(filePath)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+                        return response.text();
+                    })
+                    .then(content => {
+                        console.log('Sample loaded, setting content...');
+                        loadContent(content, fileType);
+                        // Trigger analysis after loading with a delay to ensure editor is ready
+                        setTimeout(() => {
+                            console.log('Triggering automatic analysis...');
+                            analyzeContent();
+                        }, 1000);
+                    })
+                    .catch(error => {
+                        console.error('Failed to load sample:', error);
+                        alert('Failed to load sample configuration. Please check the console for details.');
+                    });
+            };
+            
+            window.formatDocument = function() {
+                if (window.editor) {
+                    editor.getAction('editor.action.formatDocument').run();
+                }
+            };
+            
+            window.toggleWordWrap = function() {
+                if (window.editor) {
+                    const current = editor.getOption(monaco.editor.EditorOption.wordWrap);
+                    editor.updateOptions({ wordWrap: current === 'on' ? 'off' : 'on' });
+                }
+            };
+            
+            
+            window.downloadConfig = function() {
+                if (window.editor) {
+                    const content = getEditorContent();
+                    const blob = new Blob([content], { type: 'text/yaml' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'service-mesh-config.yaml';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                }
+            };
+            
+            window.exportAnnotated = function() {
+                if (window.editor) {
+                    const content = exportAnnotatedConfig();
+                    const blob = new Blob([content], { type: 'text/yaml' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'service-mesh-config-annotated.yaml';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                }
+            };
+            
+            window.switchToEditor = function() {
+                // Switch to editor mode
+                document.getElementById('editor-mode-btn').click();
+                
+                // Load content if available
+                if (window.uploadedContent) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const content = e.target.result;
+                        const language = window.uploadedContent.name.endsWith('.json') ? 'json' : 'yaml';
+                        loadContent(content, language);
+                        
+                        // Display results in editor panel
+                        if (window.analysisResults) {
+                            displayEditorResults(window.analysisResults);
+                        }
+                    };
+                    reader.readAsText(window.uploadedContent);
+                }
+            };
+            
+            window.jumpToLineFromFinding = function(location) {
+                // Switch to editor mode first
+                switchToEditor();
+                
+                // Extract line number and jump
+                setTimeout(() => {
+                    const lineMatch = location.match(/line (\d+)/i);
+                    if (lineMatch) {
+                        const lineNumber = parseInt(lineMatch[1]);
+                        jumpToLine(lineNumber);
+                    }
+                }, 500);
+            };
+            
+            window.displayEditorResults = function(data) {
+                const container = document.getElementById('editor-results-container');
+                
+                // Create results HTML similar to main results but optimized for side panel
+                let html = `
+                    <div class="rounded-lg shadow-md p-4 bg-card h-full overflow-y-auto">
+                        <h2 class="text-xl font-semibold mb-3">Analysis Results</h2>
+                        <div class="mb-4 p-2 rounded" style="background-color: rgba(203, 166, 247, 0.1); border: 1px solid var(--ctp-mauve);">
+                            <span class="text-sm font-medium">Mesh Type: <span style="color: var(--ctp-mauve);">${data.meshType || 'Unknown'}</span></span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mb-4">
+                            <div class="text-center p-2 rounded" style="background-color: rgba(243, 139, 168, 0.1);">
+                                <div class="text-2xl font-bold" style="color: var(--ctp-red);">${data.summary.critical}</div>
+                                <div class="text-xs">Critical</div>
+                            </div>
+                            <div class="text-center p-2 rounded" style="background-color: rgba(250, 179, 135, 0.1);">
+                                <div class="text-2xl font-bold" style="color: var(--ctp-peach);">${data.summary.high}</div>
+                                <div class="text-xs">High</div>
+                            </div>
+                            <div class="text-center p-2 rounded" style="background-color: rgba(249, 226, 175, 0.1);">
+                                <div class="text-2xl font-bold" style="color: var(--ctp-yellow);">${data.summary.medium}</div>
+                                <div class="text-xs">Medium</div>
+                            </div>
+                            <div class="text-center p-2 rounded" style="background-color: rgba(166, 227, 161, 0.1);">
+                                <div class="text-2xl font-bold" style="color: var(--ctp-green);">${data.summary.low}</div>
+                                <div class="text-xs">Low</div>
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                `;
+                
+                data.findings.forEach(finding => {
+                    const color = getSeverityColor(finding.severity);
+                    html += `
+                        <div class="p-3 rounded-lg border-l-4 cursor-pointer hover:bg-opacity-20" 
+                             style="background-color: rgba(${finding.severity === 'Critical' ? '243, 139, 168' : finding.severity === 'High' ? '250, 179, 135' : finding.severity === 'Medium' ? '249, 226, 175' : '166, 227, 161'}, 0.1); border-color: ${color};"
+                             onclick="jumpToLineFromLocation('${finding.location || ''}')">
+                            <div class="flex justify-between items-start">
+                                <h4 class="font-medium text-sm">${esc(finding.category)}</h4>
+                                <span class="text-xs px-2 py-1 rounded" style="background-color: rgba(${finding.severity === 'Critical' ? '243, 139, 168' : finding.severity === 'High' ? '250, 179, 135' : finding.severity === 'Medium' ? '249, 226, 175' : '166, 227, 161'}, 0.3); color: ${color};">
+                                    ${esc(finding.severity)}
+                                </span>
+                            </div>
+                            <p class="text-xs mt-1">${esc(finding.issue)}</p>
+                            ${finding.nistDocument ? `<p class="text-xs mt-1 text-muted">${esc(finding.nistDocument)}${finding.section ? `, ${esc(finding.section)}` : ''}</p>` : ''}
+                            ${finding.location ? `<p class="text-xs mt-1" style="color: var(--ctp-blue);">📍 ${esc(finding.location)}</p>` : ''}
+                        </div>
+                    `;
+                });
+                
+                html += `
+                        </div>
+                    </div>
+                `;
+                
+                container.innerHTML = html;
+            };
+            
+            window.jumpToLineFromLocation = function(location) {
+                if (!location) return;
+                const lineMatch = location.match(/line (\d+)/i);
+                if (lineMatch) {
+                    const lineNumber = parseInt(lineMatch[1]);
+                    jumpToLine(lineNumber);
+                }
+            };
         });
     </script>
 </body>
