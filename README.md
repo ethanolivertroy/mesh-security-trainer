@@ -1,5 +1,7 @@
 # Mesh Security Trainer
 
+> **Project moved.** The trainer, practice exercises, web interface, and tests moved to [Open Control Tools](https://github.com/ethanolivertroy/open-ctrl-tools) under `mesh-security-trainer/`. This archive retains the original Gitpod workspace configuration.
+
 Learn to **spot security misconfigurations in service mesh configs** — Istio, Consul, and Linkerd — before they reach production.
 
 Most tools scan a config and hand you a list of problems. This one trains your eye: it shows you a real config and challenges you to find the issues yourself, then reveals what you caught, what you missed, and — for each one — how an attacker exploits it, how to fix it, and which NIST control it maps to.
