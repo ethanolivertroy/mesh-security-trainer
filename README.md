@@ -1,6 +1,6 @@
 # Mesh Security Trainer
 
-> **Project moved.** The trainer, practice exercises, web interface, and tests moved to [Open Control Tools](https://github.com/ethanolivertroy/open-ctrl-tools) under `mesh-security-trainer/`. This archive retains the original Gitpod workspace configuration.
+> **Project moved.** The trainer, practice exercises, web interface, and tests moved to [Open Control Tools](https://github.com/ethanolivertroy/open-ctrl-tools/tree/main/tools/mesh-security-trainer) under `tools/mesh-security-trainer/`. This archive retains the original Gitpod workspace configuration.
 
 Learn to **spot security misconfigurations in service mesh configs** — Istio, Consul, and Linkerd — before they reach production.
 
